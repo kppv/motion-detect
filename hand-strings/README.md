@@ -4,6 +4,8 @@ Draw glowing strings in the air with your hands and play them with your fingerti
 browser, using your webcam. No server: hand tracking runs locally with MediaPipe (WASM + WebGL),
 rendering uses Three.js and sound is synthesized with Web Audio.
 
+**Try it:** https://kppv.github.io/motion-detect/hand-strings/
+
 ## Getting started
 
 ```bash

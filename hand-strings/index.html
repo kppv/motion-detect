@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Hand Strings — play air strings with your hands</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="stage">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <canvas id="scene"></canvas>
+        <div id="status" class="status">Loading the model, waiting for camera access…</div>
+      </div>
+      <aside class="side">
+        <label class="camera">
+          Camera
+          <select id="camera"><option>…</option></select>
+        </label>
+        <label class="camera" id="zoom-row" hidden>
+          <span>Zoom: <b id="zoom-value"></b></span>
+          <input id="zoom" type="range" />
+        </label>
+        <section class="hint">
+          <div class="toolbar"><button id="sound">🔇 Enable sound</button></div>
+          <b>Drawing strings</b><br />
+          Pinch your thumb and index finger <b>on both hands</b> and move your hands apart —
+          a string stretches between them. Release either hand and the string stays.
+          An end released near a point snaps to it.<br />
+          <b>With one hand</b>, pinch on a point and drag it.
+          A point dropped onto another point merges with it.<br />
+          <span class="muted depth-only">Drag the video with the mouse to orbit the scene and see depth.
+          Scroll to zoom.</span>
+          <div class="toolbar">
+            <button id="undo">Undo (Z)</button>
+            <button id="clear">Clear (C)</button>
+          </div>
+          <div class="toolbar depth-only">
+            <button id="reset-view">Camera view (V)</button>
+          </div>
+          <b>Playing</b>: swipe any fingertip across a string (with an open hand).
+          Shorter strings play higher notes.
+          <div id="lines-count" class="muted">Strings: 0</div>
+        </section>
+        <div id="panel" class="panel"></div>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

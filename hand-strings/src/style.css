@@ -1,0 +1,96 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #111;
+  color: #eee;
+}
+body { margin: 0; }
+main {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.stage {
+  position: relative;
+  flex: 1 1 640px;
+  max-width: 1280px;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+}
+video, canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Mirror the video and the overlay like a real mirror. The string layer (#scene) is already in screen coordinates. */
+video, #overlay { transform: scaleX(-1); }
+canvas { position: absolute; inset: 0; height: 100%; }
+.status {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 4px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.side {
+  flex: 0 0 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hint {
+  background: #1c1c1c;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.toolbar { display: flex; gap: 8px; margin: 10px 0 6px; }
+.toolbar button {
+  flex: 1;
+  padding: 6px;
+  background: #2d2d2d;
+  color: #eee;
+  border: 1px solid #444;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.toolbar button:hover { background: #3a3a3a; }
+.muted { color: #888; font-size: 13px; }
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hand {
+  background: #1c1c1c;
+  border-radius: 8px;
+  padding: 12px;
+}
+.hand h2 { margin: 0 0 8px; font-size: 16px; }
+.hand .count { font-size: 32px; font-weight: 700; }
+.fingers { list-style: none; margin: 8px 0 0; padding: 0; }
+.fingers li { display: flex; justify-content: space-between; padding: 2px 0; }
+.up { color: #6f6; }
+.down { color: #777; }
+.empty { color: #777; }
+.camera { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #aaa; }
+.camera select {
+  padding: 6px;
+  background: #2d2d2d;
+  color: #eee;
+  border: 1px solid #444;
+  border-radius: 6px;
+}
+/* The scene was orbited with the mouse: dim the video and hide the pinch indicators. */
+.stage.orbiting video { opacity: 0.2; }
+.stage.orbiting #overlay { visibility: hidden; }
+#scene { cursor: grab; }
+#scene:active { cursor: grabbing; }
+[hidden] { display: none !important; }

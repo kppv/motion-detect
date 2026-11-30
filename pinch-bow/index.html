@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Pinch Bow — stretch a bow with your hands and knock down the towers</title>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <!-- The camera feed is only used for hand tracking and is never shown. -->
+    <video id="video" autoplay playsinline muted></video>
+
+    <header class="hud">
+      <div class="hud-left">
+        <div id="level" class="level">Level 1</div>
+        <div id="score" class="score">0</div>
+      </div>
+      <div class="hud-right">
+        <div id="shots" class="shots"></div>
+        <button id="sound" title="Sound">🔇</button>
+        <button id="new-bow" title="New bow (B)">New bow</button>
+        <button id="restart" title="Restart level (R)">Restart</button>
+      </div>
+    </header>
+
+    <aside id="legend" class="legend">
+      <div class="legend-head">
+        <b>How to play</b>
+        <button id="legend-toggle" title="Hide / show (H)">Hide</button>
+      </div>
+      <ol class="legend-body">
+        <li data-step="build">
+          <span class="ico">🤏🤏</span>
+          <b>Make a bow</b>
+          <span>Pinch with <em>both hands</em>, pull apart, let go. Wider&nbsp;= stronger.</span>
+        </li>
+        <li data-step="grab">
+          <span class="ico">🤏</span>
+          <b>Grab</b>
+          <span>Pinch the string near the glowing orb.</span>
+        </li>
+        <li data-step="aim">
+          <span class="ico">↖</span>
+          <b>Aim</b>
+          <span>Pull back. The dots show the path.</span>
+        </li>
+        <li data-step="aim">
+          <span class="ico">🖐</span>
+          <b>Shoot</b>
+          <span>Open your fingers.</span>
+        </li>
+        <li>
+          <span class="ico">💎</span>
+          <b>Win</b>
+          <span>Break every crystal.</span>
+        </li>
+      </ol>
+      <div class="legend-keys">
+        <kbd>B</kbd> new bow · <kbd>R</kbd> restart · <kbd>N</kbd> next level · <kbd>H</kbd> hide ·
+        no camera? drag with the mouse
+      </div>
+    </aside>
+
+    <div id="banner" class="banner">
+      <div class="banner-title"></div>
+      <div class="banner-sub"></div>
+    </div>
+
+    <footer class="bottom">
+      <div id="hint" class="hint"></div>
+      <div id="status" class="status">Loading hand tracking, waiting for camera access…</div>
+    </footer>
+
+    <canvas id="pointers"></canvas>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

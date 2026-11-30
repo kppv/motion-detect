@@ -4,50 +4,132 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>motion-detect — hand and motion tracking experiments</title>
+    <title>motion-detect — hand tracking experiments in the browser</title>
     <style>
       :root {
         color-scheme: dark;
-        font-family: system-ui, -apple-system, sans-serif;
-        background: #111;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: #0b0c16;
         color: #eee;
       }
-      body { margin: 0; }
-      main { max-width: 720px; margin: 0 auto; padding: 48px 20px; }
-      h1 { margin: 0 0 8px; font-size: 28px; }
-      p { color: #aaa; line-height: 1.5; }
-      .projects { list-style: none; padding: 0; margin: 32px 0; display: grid; gap: 12px; }
-      .projects a {
-        display: block;
-        padding: 16px 18px;
-        background: #1c1c1c;
-        border: 1px solid #2a2a2a;
-        border-radius: 10px;
+      body {
+        margin: 0;
+        background:
+          radial-gradient(1000px 500px at 15% -10%, rgba(120, 80, 220, 0.22), transparent 70%),
+          radial-gradient(900px 500px at 100% 0%, rgba(255, 140, 90, 0.14), transparent 70%);
+        min-height: 100vh;
+      }
+      main { max-width: 1080px; margin: 0 auto; padding: 64px 24px 48px; }
+      h1 { margin: 0 0 10px; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; }
+      .lead { margin: 0; max-width: 640px; color: #aab; font-size: 17px; line-height: 1.55; }
+      .projects {
+        list-style: none;
+        padding: 0;
+        margin: 44px 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 24px;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.09);
         color: inherit;
         text-decoration: none;
+        transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
       }
-      .projects a:hover { border-color: #555; background: #222; }
-      .projects b { font-size: 18px; }
-      .projects span { display: block; margin-top: 4px; color: #999; font-size: 14px; }
-      footer { color: #777; font-size: 14px; }
-      footer a { color: #aaa; }
+      .card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(255, 210, 150, 0.45);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      }
+      .shot { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #111; }
+      .shot img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: opacity 0.5s, transform 0.6s;
+      }
+      .card:hover .shot img { transform: scale(1.03); }
+      /* the second screenshot crossfades in on hover */
+      .shot img.alt { opacity: 0; }
+      .card:hover .shot img.alt { opacity: 1; }
+      .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+      .body h2 { margin: 0; font-size: 22px; }
+      .body p { margin: 0; color: #aab; line-height: 1.5; }
+      .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+      .tags span {
+        font-size: 12px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.07);
+        color: #ccd;
+      }
+      .play {
+        align-self: flex-start;
+        margin-top: 6px;
+        font-weight: 600;
+        color: #ffd38a;
+      }
+      .note { color: #889; font-size: 14px; line-height: 1.5; }
+      footer { margin-top: 28px; color: #778; font-size: 14px; }
+      footer a { color: #aab; }
     </style>
   </head>
   <body>
     <main>
       <h1>motion-detect</h1>
-      <p>
-        Experiments with hand and motion tracking in the browser. Everything runs locally on your
-        webcam feed — nothing is sent to a server. Allow camera access when the page asks.
+      <p class="lead">
+        Hand tracking experiments that run entirely in your browser. Your webcam feed is processed
+        locally and never leaves your computer. Allow camera access when a page asks.
       </p>
+
       <ul class="projects">
         <li>
-          <a href="hand-strings/">
-            <b>Hand Strings</b>
-            <span>Draw glowing strings in the air with pinch gestures and play them with your fingertips.</span>
+          <a class="card" href="pinch-bow/">
+            <div class="shot">
+              <img src="img/pinch-bow-aim.jpg" alt="Aiming the bow at a pyramid of crystals" />
+              <img class="alt" src="img/pinch-bow-hit.jpg" alt="The shot flies toward the tower" />
+            </div>
+            <div class="body">
+              <h2>Pinch Bow</h2>
+              <p>
+                Stretch a bowstring between your hands, pinch it, pull back and let go. Knock down
+                towers of wood, stone and glass and shatter every crystal.
+              </p>
+              <span class="play">Play →</span>
+              <div class="tags"><span>game</span><span>planck.js physics</span><span>Canvas 2D</span><span>Web Audio</span></div>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="hand-strings/">
+            <div class="shot">
+              <img src="img/hand-strings.svg" alt="Glowing strings stretched in the air" />
+            </div>
+            <div class="body">
+              <h2>Hand Strings</h2>
+              <p>
+                Draw glowing strings in the air with pinch gestures and play them with your
+                fingertips. Shorter strings sound higher.
+              </p>
+              <span class="play">Play →</span>
+              <div class="tags"><span>music</span><span>Three.js</span><span>Karplus–Strong</span><span>Web Audio</span></div>
+            </div>
           </a>
         </li>
       </ul>
+
+      <p class="note">
+        Both use MediaPipe hand tracking (21 landmarks per hand) running on WebAssembly and WebGL.
+        No camera? Pinch Bow also works with the mouse.
+      </p>
       <footer>
         Source on <a href="https://github.com/kppv/motion-detect">GitHub</a> · MIT License
       </footer>

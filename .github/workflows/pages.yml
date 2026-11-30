@@ -33,11 +33,18 @@ jobs:
           npm ci
           npm run build -- --base=/${{ github.event.repository.name }}/hand-strings/
 
+      - name: Build pinch-bow
+        working-directory: pinch-bow
+        run: |
+          npm ci
+          npm run build -- --base=/${{ github.event.repository.name }}/pinch-bow/
+
       - name: Assemble site
         run: |
           mkdir -p _site
           cp -r site/. _site/
           cp -r hand-strings/dist _site/hand-strings
+          cp -r pinch-bow/dist _site/pinch-bow
 
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -2,6 +2,7 @@ import type { NormalizedLandmark } from "@mediapipe/tasks-vision";
 import { LM } from "./landmarks";
 import type { Intrinsics } from "./camera-model";
 import { measurePinch, type PinchMeasures } from "./pinch-measure";
+import { OneEuro2D } from "./smoothing";
 
 /*
  * Whether a hand is pinching is decided from distances divided by palm size. Measured values:
@@ -26,8 +27,6 @@ const SMOOTH = 0.45;
 /** How long (ms) a new state must persist before it is accepted. */
 const PRESS_MS = 80;
 const RELEASE_MS = 150;
-/** Smoothing of the on-screen position: 0 = frozen, 1 = no smoothing. */
-const SMOOTH_XY = 0.5;
 
 export interface Pinch {
   /** Whether thumb and index are pinched (after smoothing and debouncing). */
@@ -51,8 +50,8 @@ export class PinchTracker {
   private tip3d = NaN;
   private tip2d = NaN;
   private hold = NaN;
-  private u = NaN; // pixels
-  private v = NaN;
+  /** Pinch point smoothing: removes jitter when still, keeps up when moving fast. */
+  private point = new OneEuro2D();
   /** Raw measures of the latest frame (for debugging). */
   measures: PinchMeasures | null = null;
   /** Last result, kept while the hand briefly disappears from the frame. */
@@ -87,10 +86,9 @@ export class PinchTracker {
 
     const t = lm[LM.THUMB_TIP];
     const i = lm[LM.INDEX_TIP];
-    this.u = ema(this.u, ((t.x + i.x) / 2) * k.width, SMOOTH_XY);
-    this.v = ema(this.v, ((t.y + i.y) / 2) * k.height, SMOOTH_XY);
+    const p = this.point.filter((t.x + i.x) / 2, (t.y + i.y) / 2, now);
 
-    this.last = { active: this.active, x: this.u / k.width, y: this.v / k.height, closeness };
+    this.last = { active: this.active, x: p.x, y: p.y, closeness };
     this.lastSeen = now;
     return this.last;
   }

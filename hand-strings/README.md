@@ -13,8 +13,8 @@ npm install   # also copies the MediaPipe WASM runtime and downloads the hand mo
 npm run dev   # http://localhost:5173
 ```
 
-Camera access only works on `localhost` or over HTTPS. Sound starts after the first click or key
-press (a browser requirement), or use the **Enable sound** button.
+Camera access only works on `localhost` or over HTTPS. Sound is on by default (the **Sound** button
+mutes it), but the browser only lets it play after the first click or key press on the page.
 
 ## How to use
 

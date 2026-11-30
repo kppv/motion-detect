@@ -6,8 +6,13 @@
 export class StringSynth {
   private ctx: AudioContext | null = null;
   private master!: GainNode;
+  /** Sound is on by default; the button only mutes it. */
+  muted = false;
 
-  /** Browsers only allow audio after a user gesture, so call this from a click/key handler. */
+  /**
+   * Creates the audio graph. Browsers keep the context suspended until a real user gesture,
+   * so this is called on load and again from the first click / key press to resume it.
+   */
   async start(): Promise<void> {
     if (!this.ctx) {
       const ctx = new AudioContext();
@@ -42,7 +47,12 @@ export class StringSynth {
    */
   pluck(freq: number, strength: number, pan: number) {
     const ctx = this.ctx;
-    if (!ctx || ctx.state !== "running") return;
+    if (!ctx || this.muted) return;
+    if (ctx.state !== "running") {
+      // works once the page has had any user gesture; harmless before that
+      void ctx.resume();
+      return;
+    }
     const sr = ctx.sampleRate;
 
     // The averaging filter adds half a sample of delay: period = N + 0.5.

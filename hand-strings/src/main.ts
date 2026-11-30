@@ -62,14 +62,19 @@ document.querySelector("#undo")!.addEventListener("click", undo);
 document.querySelector("#clear")!.addEventListener("click", clear);
 const synth = new StringSynth();
 const soundBtn = document.querySelector<HTMLButtonElement>("#sound")!;
-const startSound = async () => {
-  await synth.start();
-  soundBtn.textContent = synth.running ? "🔊 Sound on" : "🔇 Enable sound";
-};
-soundBtn.addEventListener("click", startSound);
-// Browsers only allow audio after a user gesture, so catch the first one.
-window.addEventListener("pointerdown", startSound, { once: true });
-window.addEventListener("keydown", startSound, { once: true });
+const updateSoundBtn = () => (soundBtn.textContent = synth.muted ? "🔇 Sound off" : "🔊 Sound on");
+// Sound is on by default. Browsers keep audio suspended until a real user gesture,
+// so the context is created now and resumed by the first click or key press.
+void synth.start();
+updateSoundBtn();
+soundBtn.addEventListener("click", () => {
+  synth.muted = !synth.muted;
+  if (!synth.muted) void synth.start();
+  updateSoundBtn();
+});
+const resumeSound = () => void synth.start();
+window.addEventListener("pointerdown", resumeSound, { once: true, capture: true });
+window.addEventListener("keydown", resumeSound, { once: true, capture: true });
 document.querySelector("#reset-view")!.addEventListener("click", () => lineScene.resetView());
 window.addEventListener("keydown", (e) => {
   if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return;

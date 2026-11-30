@@ -5,6 +5,7 @@ import {
 } from "@mediapipe/tasks-vision";
 import { LM } from "./landmarks";
 import { PinchTracker } from "./gestures";
+import { OneEuro2D } from "./smoothing";
 import { intrinsicsFor, type Intrinsics } from "./camera-model";
 
 const BASE = import.meta.env.BASE_URL;
@@ -78,6 +79,8 @@ export class HandInput {
   private k: Intrinsics | null = null;
   private trackers = new Map<string, PinchTracker>();
   private tips = new Map<string, Point[]>();
+  /** One filter per fingertip per hand: raw landmarks jitter by a few pixels every frame. */
+  private tipFilters = new Map<string, OneEuro2D[]>();
   private nextId = 1;
   private lastVideoTime = -1;
 
@@ -116,7 +119,15 @@ export class HandInput {
       let tracker = this.trackers.get(key);
       if (!tracker) this.trackers.set(key, (tracker = new PinchTracker()));
       tracker.update(lm, res.worldLandmarks[i], k, now);
-      this.tips.set(key, TIPS.map((t) => toScreen(lm[t].x, lm[t].y)));
+      let filters = this.tipFilters.get(key);
+      if (!filters) this.tipFilters.set(key, (filters = TIPS.map(() => new OneEuro2D())));
+      this.tips.set(
+        key,
+        TIPS.map((t, j) => {
+          const p = filters![j].filter(lm[t].x, lm[t].y, now);
+          return toScreen(p.x, p.y);
+        }),
+      );
       seen.add(key);
     });
     this.expire(now, seen);
@@ -128,6 +139,7 @@ export class HandInput {
       if (now - tracker.lastSeen > HAND_LOST_MS) {
         this.trackers.delete(key);
         this.tips.delete(key);
+        this.tipFilters.delete(key);
         continue;
       }
       const p = tracker.last;

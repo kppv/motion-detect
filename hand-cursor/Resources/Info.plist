@@ -7,7 +7,7 @@
 	<key>CFBundleDisplayName</key>
 	<string>Hand Cursor</string>
 	<key>CFBundleIdentifier</key>
-	<string>io.github.kppv.hand-cursor</string>
+	<string>pro.kppv.handcursor</string>
 	<key>CFBundleExecutable</key>
 	<string>HandCursor</string>
 	<key>CFBundlePackageType</key>

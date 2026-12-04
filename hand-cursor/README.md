@@ -4,6 +4,13 @@ Control the macOS pointer with your hand through the webcam. A small menu bar ap
 Vision framework (`VNDetectHumanHandPoseRequest`, 21 hand joints, runs on the Neural Engine).
 Everything is processed on your Mac; the video is never stored or sent anywhere.
 
+## Download
+
+Get `HandCursor-<version>.zip` from the
+[latest release](https://github.com/kppv/motion-detect/releases?q=hand-cursor), unzip it and move
+**Hand Cursor** to Applications. The app is signed with a Developer ID and notarized by Apple, and
+runs on Apple Silicon and Intel Macs with macOS 14 or newer.
+
 ## Two cursors
 
 By default the hand gets **its own cursor**: a ring drawn over all windows (click-through) that
@@ -51,6 +58,16 @@ On first launch macOS asks for two permissions:
 `bundle.sh` signs with your "Apple Development" certificate if the keychain has one, so the
 permissions survive rebuilds. Without a certificate the app is signed ad-hoc and macOS treats every
 rebuild as a new app: remove the old Hand Cursor entry in Accessibility and allow it again.
+
+## Releasing
+
+```bash
+./scripts/release.sh   # → build/release/HandCursor-<version>.zip (universal, signed, notarized)
+```
+
+It needs a "Developer ID Application" certificate in the keychain and notarization credentials saved
+with `xcrun notarytool store-credentials hand-cursor-notary` (see the script header). The version
+comes from `CFBundleShortVersionString` in `Resources/Info.plist`.
 
 ## Tuning and debugging
 

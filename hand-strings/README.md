@@ -27,7 +27,7 @@ mutes it), but the browser only lets it play after the first click or key press 
 
 - Shorter strings play higher notes. Notes snap to the major pentatonic scale, so any combination sounds consonant.
 - A faster swipe plucks louder and brighter. Strings are panned by their position in the frame.
-- Keys: **Z** — undo, **C** — clear.
+- Keys: **Z** — undo, **C** — clear, **S** (or the **Hand skeleton** checkbox) — show / hide the hand skeleton.
 
 ## How it works
 

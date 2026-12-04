@@ -2,6 +2,7 @@ import {
   FilesetResolver,
   HandLandmarker,
   type HandLandmarkerResult,
+  type NormalizedLandmark,
 } from "@mediapipe/tasks-vision";
 import { FINGERS, LM, analyzeHand, type HandState } from "./fingers";
 import { PINCH_ON, PinchTracker, type Pinch } from "./gestures";
@@ -79,6 +80,10 @@ document.querySelector("#reset-view")!.addEventListener("click", () => lineScene
 window.addEventListener("keydown", (e) => {
   if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return;
   if (e.code === "KeyZ") undo();
+  if (e.code === "KeyS") {
+    skeletonBox.checked = !skeletonBox.checked;
+    showSkeleton = skeletonBox.checked;
+  }
   if (e.code === "KeyC") clear();
   if (e.code === "KeyV" && USE_DEPTH) lineScene.resetView();
 });
@@ -214,7 +219,8 @@ function drawPinch(p: Pinch) {
   const x = p.x * canvas.width;
   const y = p.y * canvas.height;
   // 0 = fingers far apart (ratio ≥ 0.8), 1 = at the pinch threshold
-  const closeness = Math.min(1, Math.max(0, (0.8 - p.ratio) / (0.8 - PINCH_ON)));
+  // "hold" (smaller of 3D and image distance), so the ring also closes for a hand turned sideways
+  const closeness = Math.min(1, Math.max(0, (0.8 - p.hold) / (0.8 - PINCH_ON)));
   ctx.lineWidth = 3 * s;
   ctx.strokeStyle = p.active ? "#fff" : `rgba(255,255,255,${0.3 + 0.5 * closeness})`;
   ctx.beginPath();
@@ -510,6 +516,43 @@ function detectPlucks(hands: HandPinch[], now: number) {
 // ---------- Overlay (every frame) ----------
 
 let latestHands: HandPinch[] = [];
+/** Raw landmarks of the latest frame, for drawing the hand skeleton. */
+let latestLandmarks: NormalizedLandmark[][] = [];
+/** Hand skeleton overlay: the "Hand skeleton" checkbox, or S. */
+const skeletonBox = document.querySelector<HTMLInputElement>("#skeleton")!;
+let showSkeleton = skeletonBox.checked;
+skeletonBox.addEventListener("change", () => (showSkeleton = skeletonBox.checked));
+const FINGERTIPS = new Set([4, 8, 12, 16, 20]);
+
+/** Bones and joints of every visible hand. Overlay coordinates are those of the unmirrored frame. */
+function drawSkeleton() {
+  const s = canvas.width / 640;
+  const w = canvas.width;
+  const h = canvas.height;
+  for (const lm of latestLandmarks) {
+    ctx.lineCap = "round";
+    for (const [width, style] of [
+      [7 * s, "rgba(120,200,255,0.25)"],
+      [2.2 * s, "rgba(225,245,255,0.9)"],
+    ] as const) {
+      ctx.lineWidth = width;
+      ctx.strokeStyle = style;
+      ctx.beginPath();
+      for (const { start, end } of HandLandmarker.HAND_CONNECTIONS) {
+        ctx.moveTo(lm[start].x * w, lm[start].y * h);
+        ctx.lineTo(lm[end].x * w, lm[end].y * h);
+      }
+      ctx.stroke();
+    }
+    lm.forEach((p, i) => {
+      const tip = FINGERTIPS.has(i);
+      ctx.fillStyle = tip ? "#ffd27a" : "#ffffff";
+      ctx.beginPath();
+      ctx.arc(p.x * w, p.y * h, (tip ? 4.5 : 3) * s, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+}
 
 /** The overlay is mirrored via CSS, so screen x is flipped back. */
 const ovX = (x: number) => intrinsics.width - x;
@@ -518,6 +561,7 @@ function drawOverlay(now: number) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const s = canvas.width / 640;
 
+  if (showSkeleton) drawSkeleton();
   for (const h of latestHands) if (h.tips) drawPinch(h.pinch);
 
   // Ripples at the pluck point
@@ -580,6 +624,7 @@ async function main() {
         const res = landmarker.detectForVideo(video, now);
         const { states, hands } = processResult(res, now);
         latestHands = hands;
+        latestLandmarks = res.landmarks;
         updateTool(hands, now);
         detectPlucks(hands, now);
         if (import.meta.env.DEV) {

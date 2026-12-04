@@ -62,6 +62,8 @@ canvas { position: absolute; inset: 0; height: 100%; }
   cursor: pointer;
 }
 .toolbar button:hover { background: #3a3a3a; }
+.toolbar .check { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; user-select: none; }
+.toolbar .check input { margin: 0; accent-color: #ffb347; cursor: pointer; }
 .muted { color: #888; font-size: 13px; }
 .panel {
   display: flex;

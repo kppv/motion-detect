@@ -15,20 +15,19 @@ const dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
  * How closed the pinch is: distance between the thumb and index fingertips
  * divided by palm size (wrist → middle finger base).
  *
- * Measured values (3D estimate from worldLandmarks):
- *  - pinched: 0.05–0.2; "almost pinched" and a relaxed hand: 0.25–0.4;
- *  - holding with a tilted hand: the model sees occluded fingers poorly, the value drifts to 0.3–0.5;
- *  - actually opened: 0.8–1.0.
- * So pressing is strict (3D only, threshold 0.22) while holding is tolerant: threshold 0.6, using
- * the smaller of the 3D and image-space estimates (occluded fingertips stay close in the image).
+ * The 3D estimate (worldLandmarks) alone is unreliable: a hand turned sideways inflates it to 0.4–0.9
+ * even while pinched. "hold" = the smaller of the 3D and image-space estimates is stable at any
+ * rotation, and both pressing and releasing use it. Measured on a relaxed, not-too-tight pinch:
+ * pinched 0.07–0.22, fingers opened 0.45–1.0.
  */
-const PINCH_ON = 0.22;
-const PINCH_OFF = 0.6;
+const PINCH_ON = 0.25;
+/** Release above this (hysteresis: well above PINCH_ON, below an opened hand). */
+const PINCH_OFF = 0.33;
 /** Smoothing of the finger distance itself (removes single-frame tracking outliers). */
 const SMOOTH_RATIO = 0.4;
 /** How long (ms) a new state must persist before it is accepted. */
 const PRESS_MS = 100;
-const RELEASE_MS = 250;
+const RELEASE_MS = 180;
 
 /** Smoothing of the on-screen position: 0 = frozen, 1 = no smoothing. */
 const SMOOTH_XY = 0.5;
@@ -89,7 +88,7 @@ export class PinchTracker {
     this.wrist = { x: lm[LM.WRIST].x, y: lm[LM.WRIST].y };
 
     // Hysteresis + debounce: the state changes only if the new one lasts PRESS_MS / RELEASE_MS.
-    const want = this.active ? this.holdRatio < PINCH_OFF : this.ratio < PINCH_ON;
+    const want = this.active ? this.holdRatio < PINCH_OFF : this.holdRatio < PINCH_ON;
     if (want === this.active) {
       this.pendingSince = -1;
     } else {

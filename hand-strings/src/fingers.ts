@@ -81,9 +81,10 @@ export function analyzeHand(
   const extended = {} as Record<FingerName, boolean>;
   for (const f of FINGERS) extended[f.name] = isFingerExtended(world, f);
   return {
-    // MediaPipe assumes a mirrored (selfie) image. Webcam frames are not mirrored,
-    // so the label is swapped to match the actual hand.
-    side: mpLabel === "Left" ? "Right" : "Left",
+    // MediaPipe's docs say the label assumes a mirrored (selfie) image, and webcam frames are not
+    // mirrored, so swapping it looked right. In practice the label already names the person's own
+    // hand (checked on a MacBook webcam): swapping it mixed up the hands.
+    side: mpLabel === "Right" ? "Right" : "Left",
     score,
     extended,
     count: Object.values(extended).filter(Boolean).length,
